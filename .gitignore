@@ -1,0 +1,26 @@
+# ===== 数据文件（部署时本地保留） =====
+data/
+uploads/
+*.backup.json
+
+# ===== 图床数据 =====
+imgbed/data/
+
+# ===== 运行时 =====
+node_modules/
+*.log
+.env
+
+# ===== IDE =====
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+
+# ===== 遗留文件 =====
+_archive/
