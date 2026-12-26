@@ -53,7 +53,7 @@ try {
   await frame.locator(".hero-character").click();
   await page.getByText("从媒体库选择").click();
   await page.locator("#upload").setInputFiles("src/assets/img/blackLogo.png");
-  await frame.locator('.hero-character[src*="/studio/media/"]').waitFor();
+  await frame.locator('.hero-character[src*="blob:"]').waitFor();
   await page.locator("[data-tab=posts]").click();
   await page.getByText("＋ 新建文章").click();
   await page.locator(".cm-content").fill("## 文章测试");

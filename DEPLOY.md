@@ -1,51 +1,44 @@
-# 单机部署与交接
+# Cloudflare 部署和交接
 
-构建在 GitHub Actions 执行，德国源站仅运行 Caddy 及 Studio。仅展示时可将 `dist/` 内容放在任意域名根目录，保留目录层级，配置 404.html。站点使用根路径，不支持直接双击 HTML 或挂在子路径下。
+公开站点和编辑器使用两个独立的 Workers 项目。只需静态网站时，部署 `dist/` 即可。无需自建服务器、KV、R2 或 D1。请使用免费计划，留意 Cloudflare 与 GitHub 免费额度的变化。
 
-## 首次安装
-
-1. 准备专用 Debian / Ubuntu 主机、systemd、sudo、curl、flock、Caddy 2 及位于 `/usr/bin/node` 的 Node.js 24。预留 HTTPS、HTTP 和部署用 SSH。部署脚本不会改动防火墙。为官网及管理子域配置 DNS 和有效的源站证书。Cloudflare SSL/TLS 使用 Full (strict)，确认 Caddy 能续期。
-2. 在 Cloudflare Access 创建覆盖整个管理子域（含所有路径）的自托管应用，仅允许维护者登录。记录团队签发者 URL 与应用 AUD。参考 [Access 令牌校验](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)。
-3. 在项目根目录运行 `sudo bash deploy/install.sh leaftech.club studio.leaftech.club`，可换成自己的两个域名。脚本创建普通用户 leaftech 和部署目录，安装 systemd 单元，为该用户授权重启此单元，给现有 /etc/caddy/Caddyfile 添加 import。已有同名站点或用户时先检查冲突。此脚本只用于初始化或升级部署配置。
-4. 以 root 填写 `/etc/leaftech.env`，参照 `.env.example`。URL 不带结尾斜杠。GH_TOKEN 使用仅限该仓库的 GitHub 细粒度令牌，Contents 读写，能向 main 直接提交。若仓库强制 PR，需另做 PR 发布流程，不要放宽既有保护。后台对每次请求验证 Access 签名、签发者、受众和有效期。
-5. 在 leaftech 用户的 `~/.ssh/authorized_keys` 配置专用部署公钥，目录权限 700，文件 600。该账号能更新线上代码，应当像生产凭据一样保护。不要将私钥或令牌粘贴到聊天中。
-
-## GitHub Actions
-
-工作流 `.github/workflows/deploy.yml` 对 PR 执行构建和测试。仅 main 允许部署，默认关闭。先配置下列仓库设置。
-
-| 类型 | 名称 | 内容 |
+| 项目 | 默认域名 | 部署内容 |
 | --- | --- | --- |
-| Secret | SSH_HOST | 直达源站的 SSH 主机名或 IP，端口 22 |
-| Secret | SSH_KEY | 专用 Ed25519 部署私钥 |
-| Secret | SSH_KNOWN_HOSTS | 经可信渠道核对的源站 SSH 主机公钥整行，主机名须与 SSH_HOST 一致 |
-| Secret | CF_ZONE | 官网的 Zone ID |
-| Secret | CF_TOKEN | 只允许该区域 Cache Purge 的 API 令牌 |
-| Variable | SITE_ORIGIN | 官网地址，如 https://leaftech.club |
-| Variable | CF_PURGE_ENABLED | 配置刷新权限后设为 true |
-| Variable | DEPLOY_ENABLED | 准备上线后设为 true |
+| leaftech-web | [公开站](https://leaftech-web.2115026342.workers.dev/) | `wrangler.jsonc` 只发布 `dist/` 静态资源 |
+| leaftech-studio | [Studio](https://leaftech-studio.2115026342.workers.dev/studio/) | `wrangler.studio.jsonc` 先验证身份，再返回编辑器和处理发布 |
 
-选择 main 手动运行 LeafTech 工作流完成首次发布。后续 main 推送自动构建，Studio 内容提交也走同一路径。构建失败不会切换版本。若刷新步骤失败，源站可能已经更新，需要核对源站并重新刷新受影响页面。
+## 验收
 
-## Cloudflare 缓存
+使用 Node.js 24，在根目录执行 `npm ci`、`npm run build`、`npm test`、`npm run check:worker`。最后一项只打包，不上传。`npm run test:browser` 需要 Chrome。`npm start` 启动仅本机可用的编辑器。未配置 Access 时，线上 Studio 的所有路径均应返回 403。公开站中访问 /studio/ 应返回 404。
 
-- 管理域名全站 Bypass cache，Access 覆盖整域名。不得对 Studio 使用公开缓存。Node 仅监听 127.0.0.1:3100。
-- 公开域名启用 Cache Rules，让 GET / HEAD 的 HTML 也可缓存，遵循源站 Cache-Control，避免统一覆盖边缘 TTL。保持默认缓存键，路径必须区分。首页和 FAQ 的 s-maxage 为 1 天，文章 7 天，浏览器需重新验证。内容哈希资源缓存 1 年。旧文章查询链接通过静态页跳转。
-- 部署前后比较 HTML，按 URL 刷新首页及变化和删除的页面。详见 [按文件刷新](https://developers.cloudflare.com/cache/how-to/purge-cache/purge-by-single-file/)。从旧动态站切换时应额外清除旧页面和旧查询 URL 的缓存。
-- 验收时从同一网络多次请求公开首页、文章、资源，核对 Cache-Control、CF-Cache-Status 和 Age。检查管理域名未登录时受到 Access 保护。实际命中率从流量统计观察。
-
-## 回滚与迁移
-
-`/opt/leaftech/current` 是指向 releases 内完整版本的符号链接。保留最近三个版本，切换后检查 Studio 响应，启动失败时尝试切回旧版本。确认日志可用 `sudo journalctl -u leaftech.service -n 60`。建议在首次对外开放前做一次演练。
-
-紧急回滚时用 leaftech 用户执行以下命令，将末尾参数替换成已保留的完整提交 SHA，然后清理 CDN 对应页面。
+如需重新上传验收版，用 Cloudflare 官方 CLI 登录自己的账号，核对项目名称与账号后执行
 
 ```sh
-cd /opt/leaftech
-ls -dt releases/*
-bash current/deploy/activate.sh <40位提交SHA>
+npx wrangler deploy -c wrangler.jsonc
+npx wrangler deploy -c wrangler.studio.jsonc
 ```
 
-回滚不会改写 Git 历史。随后在仓库 revert 问题提交，重新部署使 main 和服务器一致。两者不一致时 Studio 会拒绝发布。
+本地构建默认没有 GitHub 主分支的部署版本号，线上发布按钮不可用。手工部署只适用于验收。正式启用发布后请使用下方工作流，避免内容版本不匹配。
 
-迁移时备份 Git 仓库、`/opt/leaftech/shared/`（草稿与未发布媒体）、`/etc/leaftech.env` 及域名配置。新机重新初始化并恢复 shared 的 leaftech 所有权和 env 的 root 600 权限，更换 SSH 配置，重新部署 main，检查页面与 Access 后再切 DNS。定期核对磁盘和历史媒体，发布内容在公开仓库中可追溯，不要提交隐私资料。
+## 启用在线编辑
+
+1. 在 Cloudflare 控制台为 `leaftech-studio` 的整个生产 workers.dev 地址启用 [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#manage-access-to-workersdev)。只允许指定维护者登录。不要给公开站启用相同限制。
+2. 在 Studio Worker 的 Settings → Variables and Secrets 设置 `CF_ISSUER`（如 `https://团队名.cloudflareaccess.com`，无尾斜杠）和 `CF_AUD`（Access 应用的 Application Audience）。保存并部署。Worker 会验证 Access 签名、签发者、受众、有效期和用户标识。只设置这两项即可预览和编辑本机草稿。
+3. 需要正式发布时再设置 Worker 加密 Secret `GH_TOKEN`。使用 GitHub 细粒度 token，仅授权 `Apasike/LeafTechWeb` 的 Contents 读写，设置有效期并安排轮换。若 main 强制 PR，应改用 PR 发布流程，不要降低分支保护。不要将凭据放入代码、聊天、客户端或变量文件中。
+4. Studio 会比较构建所用的提交与远端 main 版本。仅在版本相同且来自 main 的正式构建时写入。发布只允许变更 `content/` 下的站点字段、文章、作品和引用图片。多次上传的图片按内容散列命名。草稿在当前浏览器 IndexedDB 内，清除网站数据、换浏览器或更换域名前请先备份文字和图片。
+
+## 自动部署
+
+确认本地改动可以推送并合入 main 后，在 GitHub 仓库的 Actions 设置中添加以下内容。
+
+- Variable `CLOUDFLARE_ACCOUNT_ID` 为目标账户 ID。
+- Secret `CLOUDFLARE_API_TOKEN` 为该账户 Workers Scripts 编辑权限的专用令牌，按需限制权限。此令牌和写 GitHub 的 GH_TOKEN 方向相反，不能互换。
+- Variable `DEPLOY_ENABLED` 设为 `true` 才允许部署。默认只构建和测试。
+
+首次可从 main 手动运行 LeafTech 工作流。PR 只测试，不发布。不必再接一套 Workers Builds。提交成功后等待 Actions 部署两个项目，刷新 Studio。先发官网、后发 Studio，若仅第二步失败，重跑最新工作流即可。回滚优先使用 Git revert 后重新构建，紧急情况可在 Cloudflare 分别回退两个项目到相同内容版本。
+
+## DNSPod
+
+目前使用默认域名，未改 DNS。直接将 DNSPod 的记录 CNAME 到 workers.dev 或另一个已接入 Cloudflare 的域名无法自动完成 HTTPS 绑定。若保留 DNSPod 做权威解析，使用支持外部 DNS 的 Pages 项目作为公开站，先在 Pages 添加 www 子域，再按提示将 DNSPod CNAME 指向项目的 pages.dev 域名，并调整工作流的公开站部署步骤。另一种做法是将目标域名的权威 DNS 迁至 Cloudflare 后绑定 Worker Custom Domain。两种方式都不需要转移域名注册商。
+
+参考 [Pages 自定义域名](https://developers.cloudflare.com/pages/configuration/custom-domains/) 和 [Workers 自定义域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。

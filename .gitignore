@@ -16,3 +16,7 @@ uploads/
 Thumbs.db
 _archive/
 coverage/
+
+.wrangler/
+.dev.vars*
+*.zip

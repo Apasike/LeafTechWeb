@@ -1,3 +1,4 @@
+import { api } from "./browser.js";
 import { EditorView, basicSetup } from "codemirror";
 import { markdown } from "@codemirror/lang-markdown";
 
@@ -41,26 +42,6 @@ function error(e) {
 }
 $("#alert").onclick = () => ($("#alert").hidden = true);
 window.onunhandledrejection = (e) => error(e.reason);
-async function api(endpoint, data) {
-  const upload = data instanceof Blob;
-  const res = await fetch(
-    "/studio/" + endpoint,
-    data
-      ? {
-          method: "POST",
-          headers: {
-            "X-Leaf-Studio": "1",
-            "Content-Type": upload ? "image/webp" : "application/json",
-          },
-          body: upload ? data : JSON.stringify(data),
-        }
-      : {},
-  );
-  if (res.status === 403) throw Error("请重新通过访问验证");
-  const result = await res.json();
-  if (!res.ok) throw Error(result.error || "请求失败");
-  return result;
-}
 let state,
   data,
   id,
@@ -194,7 +175,7 @@ function homePanel() {
   node(
     panel,
     "p",
-    "文章和作品会自动排版。所有修改先存入私有草稿，确认预览后再发布。",
+    "文章和作品会自动排版。草稿仅保存在当前浏览器，确认预览后再发布。",
   );
   node(
     panel,
@@ -492,6 +473,10 @@ async function init() {
   state = await api("state");
   ({ data, id, map } = state);
   $("#publish").textContent = state.production ? "发布" : "本地发布";
+  if (state.production && !state.canPublish) {
+    $("#publish").disabled = true;
+    $("#publish").textContent = "未启用发布";
+  }
   status(state.saved ? "已恢复草稿" : "已同步");
   refresh();
   if (state.conflict) {

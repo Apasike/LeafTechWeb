@@ -1,6 +1,6 @@
-import fs from "node:fs";
+import templates from "./templates.js";
 import MarkdownIt from "markdown-it";
-import { serialize, mediaPattern } from "./content.js";
+import { serialize, mediaPattern } from "./format.js";
 
 import hljs from "highlight.js/lib/common";
 const md = new MarkdownIt({
@@ -49,7 +49,7 @@ md.renderer.rules.image = (tokens, i, options, env, renderer) => {
   return renderer.renderToken(tokens, i, options);
 };
 function template(name, data, map, blocks, preview) {
-  let html = fs.readFileSync("src/" + name + ".html", "utf8");
+  let html = templates[name];
   if (!preview) html = html.replace(/ data-(edit|image|link)="[^"]+"/g, "");
   else
     html = html

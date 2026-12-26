@@ -64,11 +64,10 @@ test("publication rejects stale branches and uses a single non-forced commit", a
   const data = readContent();
   data.home.slogan = "new";
   const args = {
-    data,
-    old: readContent(),
+    changes: { "home.yaml": serialize(data)["home.yaml"] },
     repo: "test/site",
     base: "original",
-    uploads: {},
+    images: {},
   };
   await assert.rejects(
     commitContent(args, async () =>
@@ -92,7 +91,7 @@ test("publication rejects stale branches and uses a single non-forced commit", a
   );
   assert.equal(calls.at(-1)[1].force, false);
 });
-test("production refuses missing authentication configuration", async () => {
+test("local server refuses production mode", async () => {
   const child = spawn(process.execPath, ["studio/server.js"], {
     env: { ...process.env, NODE_ENV: "production", CF_AUD: "" },
     stdio: "ignore",
@@ -100,7 +99,7 @@ test("production refuses missing authentication configuration", async () => {
   const [code] = await once(child, "exit");
   assert.notEqual(code, 0);
 });
-test("local studio restricts files, origin and concurrent saves", async () => {
+test("local studio restricts files, origin and stale publication", async () => {
   const port = "31429",
     origin = "http://127.0.0.1:" + port;
   const child = spawn(process.execPath, ["studio/server.js"], {
@@ -122,7 +121,7 @@ test("local studio restricts files, origin and concurrent saves", async () => {
     assert.match(state.headers.get("cache-control"), /no-store/);
     const { data } = await state.json();
     const save = (host) =>
-      fetch(origin + "/studio/save", {
+      fetch(origin + "/studio/publish", {
         method: "POST",
         headers: { origin: host, "X-Leaf-Studio": "1" },
         body: JSON.stringify({ data, id: "old" }),

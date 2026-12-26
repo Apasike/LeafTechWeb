@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { build, transform } from "esbuild";
 import { readContent, writeFiles, mediaPattern } from "../src/content.js";
 import { render } from "../src/render.js";
+import templates from "../src/templates.js";
 
 const root = process.argv[2] || "content";
 const map = {};
@@ -51,7 +52,9 @@ for (const [dir, prefix] of [
 }
 add(
   "highlight.css",
-  fs.readFileSync(new URL(import.meta.resolve("highlight.js/styles/github.min.css"))),
+  fs.readFileSync(
+    new URL(import.meta.resolve("highlight.js/styles/github.min.css")),
+  ),
 );
 for (const name of fs.readdirSync("src/assets")) {
   if (!/\.(js|css)$/.test(name)) continue;
@@ -67,7 +70,8 @@ for (const name of fs.readdirSync("src/assets")) {
     (await transform(code, { loader, minify: true, charset: "utf8" })).code,
   );
 }
-const pages = render(readContent(root), map);
+const data = readContent(root);
+const pages = render(data, map);
 // Old bookmarks in the form /articles?slug=... still work without an API.
 add(
   "redirect.js",
@@ -82,12 +86,40 @@ if (!process.argv[2]) {
     bundle: true,
     minify: true,
     format: "esm",
+    plugins: [
+      {
+        name: "inline-templates",
+        setup(ctx) {
+          ctx.onLoad({ filter: /[\\/]templates\.js$/ }, () => ({
+            contents: JSON.stringify(templates),
+            loader: "json",
+          }));
+        },
+      },
+    ],
     outfile: ".build/studio.js",
   });
   fs.writeFileSync(".build/assets.json", JSON.stringify(map));
+  // Never infer a publishable GitHub revision from an uncommitted local tree.
+  const id = process.env.GITHUB_SHA || process.env.WORKERS_CI_COMMIT_SHA || "";
+  const branch =
+    process.env.GITHUB_REF_NAME || process.env.WORKERS_CI_BRANCH || "";
+  fs.writeFileSync(
+    ".build/snapshot.json",
+    JSON.stringify({ id, branch, data, map }),
+  );
+  fs.rmSync(".build/cloud", { recursive: true, force: true });
+  writeFiles(".build/cloud", {
+    ...files,
+    "studio/app.js": fs.readFileSync(".build/studio.js"),
+    "studio/index.html": fs.readFileSync("studio/client/index.html"),
+    "studio/style.css": fs.readFileSync("studio/client/style.css"),
+    "favicon.ico": fs.readFileSync("src/assets/img/logo.ico"),
+  });
 }
 fs.rmSync("dist", { recursive: true, force: true });
 writeFiles("dist", { ...files, ...pages });
+fs.copyFileSync("src/_headers", "dist/_headers");
 console.log(
   "生成",
   Object.keys(pages).length,

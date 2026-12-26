@@ -1,9 +1,7 @@
-import { serialize } from "../src/content.js";
-
 // Build one commit on top of the exact version that was previewed. A concurrent
 // push makes the ref update fail instead of overwriting somebody else's work.
 export async function commitContent(
-  { base, old, data, uploads, repo, token },
+  { base, changes, images, repo, token },
   request = fetch,
 ) {
   const api = async (path, method = "GET", body) => {
@@ -12,6 +10,7 @@ export async function commitContent(
       {
         method,
         headers: {
+          "User-Agent": "LeafTech-Studio",
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
           Accept: "application/vnd.github+json",
@@ -30,8 +29,6 @@ export async function commitContent(
   if (head.object.sha !== base)
     throw Error("main 已更新，请等部署完成再刷新。草稿已保留。");
   const parent = await api("commits/" + base);
-  const prev = serialize(old),
-    next = serialize(data);
   const tree = [];
   const entry = (key, fields) =>
     tree.push({
@@ -40,16 +37,21 @@ export async function commitContent(
       mode: "100644",
       ...fields,
     });
-  for (const [key, content] of Object.entries(next))
-    if (prev[key] !== content) entry(key, { content });
-  for (const key of Object.keys(prev))
-    if (!(key in next)) entry(key, { sha: null });
-  for (const [key, bytes] of Object.entries(uploads)) {
-    const blob = await api("blobs", "POST", {
-      encoding: "base64",
-      content: bytes.toString("base64"),
-    });
-    entry(key, { sha: blob.sha });
+  for (const [key, content] of Object.entries(changes)) {
+    if (
+      !/^(?:(?:site|home|departments)\.yaml|posts\/[a-z0-9一-龥_-]{1,96}\.md|works\/[a-z0-9一-龥_-]{1,96}\.yaml)$/.test(
+        key,
+      )
+    )
+      throw Error("内容路径无效");
+    if (content === null && key.includes("/")) entry(key, { sha: null });
+    else if (typeof content === "string") entry(key, { content });
+    else throw Error("变更格式错误");
+  }
+  for (const [key, sha] of Object.entries(images)) {
+    if (!/^media\/[a-f0-9]{32}\.webp$/.test(key) || !/^[a-f0-9]{40}$/.test(sha))
+      throw Error("图片引用无效");
+    entry(key, { sha });
   }
   if (!tree.length) return base;
   const result = await api("trees", "POST", {
