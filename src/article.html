@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - {{site.name}}</title>
+  <link rel="shortcut icon" href="{{asset:img/logo.ico}}" type="image/x-icon">
+  <link rel="stylesheet" href="{{asset:site.css}}">
+  <link rel="stylesheet" href="{{asset:leaves.css}}">
+  <link rel="stylesheet" href="{{asset:highlight.css}}">
+</head>
+<body class="article-page">
+  <nav class="site-nav" aria-label="主导航">
+    <a class="brand" href="/">
+      <img src="{{image:site.logo}}" alt="{{site.name}} Logo">
+      <span data-edit="site.name">{{site.name}}</span>
+    </a>
+    <div class="nav-links">
+      <a href="/#culture">文化</a>
+      <a href="/#departments">部门</a>
+      <a href="/#articles">动态</a>
+
+    </div>
+  </nav>
+  <main class="page-shell">
+    <article class="article-detail" id="articleDetail">{{detail}}</article>
+  </main>
+  <script src="{{asset:site.js}}"></script>
+  <script src="{{asset:tech-effects.js}}"></script>
+  <script src="{{asset:leaves.js}}"></script>
+</body>
+</html>

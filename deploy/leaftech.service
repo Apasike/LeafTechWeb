@@ -1,0 +1,22 @@
+[Unit]
+Description=LeafTech Studio
+After=network.target
+
+[Service]
+User=leaftech
+WorkingDirectory=/opt/leaftech/current
+EnvironmentFile=/etc/leaftech.env
+Environment=NODE_ENV=production PORT=3100
+ExecStart=/usr/bin/node --max-old-space-size=128 studio/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/leaftech/shared
+UMask=0077
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

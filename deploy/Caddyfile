@@ -1,0 +1,26 @@
+{$SITE_HOST:leaftech.club} {
+	root * /opt/leaftech/current/dist
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; img-src 'self' https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+	}
+	@assets path /assets/*
+	@articles path /articles/*
+	@general not path /assets/* /articles/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	header @articles Cache-Control "public, max-age=0, s-maxage=604800, must-revalidate"
+	header @general Cache-Control "public, max-age=0, s-maxage=86400, must-revalidate"
+	file_server
+	handle_errors {
+		header Cache-Control "no-store"
+		rewrite * /404.html
+		file_server
+	}
+}
+
+{$STUDIO_HOST:studio.leaftech.club} {
+	header >Cache-Control "private, no-store"
+	reverse_proxy 127.0.0.1:3100
+}

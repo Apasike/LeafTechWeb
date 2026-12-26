@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{site.name}}</title>
+  <link rel="shortcut icon" href="{{asset:img/logo.ico}}" type="image/x-icon">
+  <link rel="stylesheet" href="{{asset:site.css}}">
+  <link rel="stylesheet" href="{{asset:leaves.css}}">
+</head>
+<body>
+  <header class="site-hero" id="top">
+    <nav class="site-nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="{{site.name}}首页">
+        <img data-image="site.logo" src="{{image:site.logo}}" alt="{{site.name}} Logo">
+        <span data-edit="site.name">{{site.name}}</span>
+      </a>
+      <div class="nav-links">
+        <a href="#culture">文化</a>
+        <a href="#location">地点</a>
+        <a href="#activity">活动</a>
+        <a href="#departments">部门</a>
+        <a href="#works">作品</a>
+        <a href="#articles">动态</a>
+        <a href="#join">加入</a>
+
+      </div>
+    </nav>
+
+    <div class="leaf-field" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <section class="hero-content">
+      <div class="hero-copy">
+        <p class="eyebrow" data-edit="home.introTitle">{{home.introTitle}}</p>
+        <h1 id="siteName" data-edit="site.name">{{site.name}}</h1>
+        <p class="hero-slogan" id="siteSlogan" data-edit="home.slogan">{{home.slogan}}</p>
+        <p class="hero-note" id="heroNotice" data-edit="home.notice">{{home.notice}}</p>
+        <div class="hero-actions">
+          <a class="primary-action" data-link="home.primaryUrl" href="{{home.primaryUrl}}" data-edit="home.primary">{{home.primary}}</a>
+          <a class="secondary-action" data-link="home.secondaryUrl" href="{{home.secondaryUrl}}" data-edit="home.secondary">{{home.secondary}}</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="{{site.name}}社团视觉">
+        <img class="hero-logo" data-image="site.logo" src="{{image:site.logo}}" alt="{{site.name}} Logo">
+        <img class="hero-character" data-image="home.character" src="{{image:home.character}}" alt="">
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="section intro-section scroll-reveal" id="culture">
+      <div class="section-heading">
+        <p class="eyebrow" data-edit="home.cultureLabel">{{home.cultureLabel}}</p>
+        <h2 data-edit="home.cultureTitle">{{home.cultureTitle}}</h2>
+      </div>
+      <div class="intro-grid scroll-reveal-stagger">
+        <article>
+          <span class="metric" data-edit="home.year">{{home.year}}</span>
+          <h3 data-edit="home.historyTitle">{{home.historyTitle}}</h3>
+          <p data-edit="home.history">{{home.history}}</p>
+        </article>
+        <article>
+          <span class="metric" data-edit="home.count">{{home.count}}</span>
+          <h3 data-edit="home.teamTitle">{{home.teamTitle}}</h3>
+          <p data-edit="home.team">{{home.team}}</p>
+        </article>
+        <article>
+          <span class="metric" data-edit="home.infinity">{{home.infinity}}</span>
+          <h3 data-edit="home.ideaTitle">{{home.ideaTitle}}</h3>
+          <p data-edit="home.idea">{{home.idea}}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section location-section scroll-reveal" id="location">
+      <div class="location-image">
+        <img data-image="home.locationImage" src="{{image:home.locationImage}}" alt="{{site.name}}所在地的城市与山景">
+      </div>
+      <div class="location-copy">
+        <p class="eyebrow" data-edit="home.locationLabel">{{home.locationLabel}}</p>
+        <h2 data-edit="home.locationTitle">{{home.locationTitle}}</h2>
+        <p id="locationText" data-edit="home.location">{{home.location}}</p>
+        <div class="location-points">
+          <span data-edit="home.view">{{home.view}}</span>
+          <span data-edit="home.campus">{{home.campus}}</span>
+          <span data-edit="home.green">{{home.green}}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section activity-section scroll-reveal" id="activity">
+      <div class="section-heading">
+        <p class="eyebrow" data-edit="home.activityLabel">{{home.activityLabel}}</p>
+        <h2 data-edit="home.activityTitle">{{home.activityTitle}}</h2>
+      </div>
+      <div class="activity-showcase scroll-reveal">
+        <img data-image="home.activityImage" src="{{image:home.activityImage}}" alt="{{site.name}}社团参与校园活动现场">
+        <div class="activity-caption">
+          <h3 data-edit="home.eventTitle">{{home.eventTitle}}</h3>
+          <p data-edit="home.event">{{home.event}}</p>
+          <div class="activity-tags">
+            <span data-edit="home.eventTag1">{{home.eventTag1}}</span>
+            <span data-edit="home.eventTag2">{{home.eventTag2}}</span>
+            <span data-edit="home.eventTag3">{{home.eventTag3}}</span>
+            <span data-edit="home.eventTag4">{{home.eventTag4}}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section departments-section scroll-reveal" id="departments">
+      <div class="section-heading">
+        <p class="eyebrow" data-edit="home.departmentLabel">{{home.departmentLabel}}</p>
+        <h2 data-edit="home.departmentTitle">{{home.departmentTitle}}</h2>
+      </div>
+      <div class="department-grid scroll-reveal-stagger">
+        <article class="department-card">
+          <img data-image="departments.codeImage" src="{{image:departments.codeImage}}" alt="{{departments.codeName}}">
+          <div>
+            <h3 data-edit="departments.codeName">{{departments.codeName}}</h3>
+            <p data-edit="departments.codeText">{{departments.codeText}}</p>
+          </div>
+        </article>
+        <article class="department-card">
+          <img data-image="departments.artImage" src="{{image:departments.artImage}}" alt="{{departments.artName}}">
+          <div>
+            <h3 data-edit="departments.artName">{{departments.artName}}</h3>
+            <p data-edit="departments.artText">{{departments.artText}}</p>
+          </div>
+        </article>
+        <article class="department-card">
+          <img data-image="departments.videoImage" src="{{image:departments.videoImage}}" alt="{{departments.videoName}}">
+          <div>
+            <h3 data-edit="departments.videoName">{{departments.videoName}}</h3>
+            <p data-edit="departments.videoText">{{departments.videoText}}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 作品展示区 -->
+    <section class="section works-section scroll-reveal" id="works">
+      <div class="section-heading">
+        <p class="eyebrow" data-edit="home.worksLabel">{{home.worksLabel}}</p>
+        <h2 data-edit="home.worksTitle">{{home.worksTitle}}</h2>
+      </div>
+      <div class="works-filters">
+        <button class="works-filter active" data-dept="all">全部</button>
+        <button class="works-filter" data-dept="{{departments.codeName}}">{{departments.codeName}}</button>
+        <button class="works-filter" data-dept="{{departments.artName}}">{{departments.artName}}</button>
+        <button class="works-filter" data-dept="{{departments.videoName}}">{{departments.videoName}}</button>
+      </div>
+      <div class="works-grid scroll-reveal-stagger" id="worksGrid">{{works}}</div>
+    </section>
+
+    <section class="section articles-section scroll-reveal" id="articles">
+      <div class="section-heading">
+        <p class="eyebrow" data-edit="home.newsLabel">{{home.newsLabel}}</p>
+        <h2 data-edit="home.newsTitle">{{home.newsTitle}}</h2>
+      </div>
+      <div class="article-grid scroll-reveal-stagger" id="articleGrid">{{articles}}</div>
+    </section>
+
+    <section class="section join-section scroll-reveal" id="join">
+      <div class="join-copy">
+        <p class="eyebrow" data-edit="home.joinLabel">{{home.joinLabel}}</p>
+        <h2 data-edit="home.joinTitle">{{home.joinTitle}}</h2>
+        <p id="joinText" data-edit="home.join">{{home.join}}</p>
+      </div>
+      <div class="join-panel">
+        <span data-edit="home.contactLabel">{{home.contactLabel}}</span>
+        <strong id="qqGroup" data-edit="site.qq">{{site.qq}}</strong>
+        <p data-edit="home.contactNote">{{home.contactNote}}</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <img data-image="site.logo" src="{{image:site.logo}}" alt="">
+    <span data-edit="home.footer">{{home.footer}}</span>
+  </footer>
+
+  <!-- Back to top button -->
+  <button class="back-to-top" id="backToTop" aria-label="回到顶部">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M10 16V4M10 4L4 10M10 4L16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <script src="{{asset:site.js}}"></script>
+  <script src="{{asset:tech-effects.js}}"></script>
+  <script src="{{asset:leaves.js}}"></script>
+</body>
+</html>
